@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { fillDataGaps, generateMonthRecord } from '../utils/dataGapFiller';
 import { CategoryMap } from '../utils/categoryConfig';
 import { encryptBackup, decryptBackup } from '../utils/crypto';
+import {
+    getBackupFileHandle,
+    clearBackupFileHandle,
+    saveBackupFile,
+    supportsFileSystemAccess,
+    supportsFileShare
+} from '../utils/backupStorage';
 import { FinanceContext } from './context';
 
 const DATA_KEY = 'financeAppData';
@@ -35,13 +42,46 @@ export const FinanceProvider = ({ children }) => {
 
     // Password Modal State
     const [passwordRequest, setPasswordRequest] = useState(null); // { mode: 'export'|'import', onConfirm: (pass) => void, onCancel: () => void }
+    const [linkedBackupFileName, setLinkedBackupFileName] = useState(null);
+    const [backupToast, setBackupToast] = useState(null);
 
-    // Export Data (Encrypted Backup)
+    // Load previously linked desktop backup file handle (if any)
+    useEffect(() => {
+        if (!supportsFileSystemAccess()) return;
+        let active = true;
+        getBackupFileHandle().then((handle) => {
+            if (active && handle?.name) {
+                setLinkedBackupFileName(handle.name);
+            }
+        });
+        return () => { active = false; };
+    }, []);
+
+    // Auto-dismiss toast notifications
+    useEffect(() => {
+        if (!backupToast) return;
+        const timer = setTimeout(() => setBackupToast(null), 2800);
+        return () => clearTimeout(timer);
+    }, [backupToast]);
+
+    const resetBackupFile = async () => {
+        await clearBackupFileHandle();
+        setLinkedBackupFileName(null);
+    };
+
+    const getExportConfirmLabel = () => {
+        if (supportsFileSystemAccess()) {
+            return linkedBackupFileName ? 'Save' : 'Choose File';
+        }
+        if (supportsFileShare()) return 'Share / Save';
+        return 'Download';
+    };
+
+    // Export Data (Encrypted Backup via File System Access API, Web Share API, or download fallback)
     const exportData = () => {
         setPasswordRequest({
             mode: 'export',
             onConfirm: async (password) => {
-                setPasswordRequest(null);
                 try {
                     let payload;
                     if (!password) {
@@ -51,20 +91,18 @@ export const FinanceProvider = ({ children }) => {
                         payload = JSON.stringify(encrypted);
                     }
 
-                    let filename = `finance_backup.json`;
-                    const blob = new Blob([payload], { type: "application/octet-stream" });
-                    const url = URL.createObjectURL(blob);
-                    
-                    const link = document.createElement("a");
-                    link.href = url;
-                    link.download = filename;
-                    document.body.appendChild(link);
-                    link.click();
-                    setTimeout(() => {
-                        document.body.removeChild(link);
-                        URL.revokeObjectURL(url);
-                    }, 100);
+                    setPasswordRequest(null);
+                    const result = await saveBackupFile(payload, 'finance_backup.json');
+                    if (result.canceled) return;
+
+                    if (result.method === 'fs-overwrite' || result.method === 'fs-pick') {
+                        setLinkedBackupFileName(result.fileName);
+                        setBackupToast(`Saved to ${result.fileName}`);
+                    } else if (result.method === 'share') {
+                        setBackupToast('Backup ready to save');
+                    }
                 } catch (e) {
+                    setPasswordRequest(null);
                     alert("Export Failed: " + e.message);
                 }
             },
@@ -301,6 +339,10 @@ export const FinanceProvider = ({ children }) => {
             importData,
             passwordRequest, // State for Modal
             setPasswordRequest,
+            linkedBackupFileName,
+            resetBackupFile,
+            exportConfirmLabel: getExportConfirmLabel(),
+            backupToast,
             syncRecord: (monthId) => setAppData(prev => syncMonth(prev, monthId)) // Wrapper to trigger state update
         }}>
             {children}

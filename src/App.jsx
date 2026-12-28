@@ -8,7 +8,13 @@ import ErrorBoundary from './components/Common/ErrorBoundary';
 import { useFinance } from './hooks/useFinance';
 
 function App() {
-  const { passwordRequest } = useFinance();
+  const {
+    passwordRequest,
+    linkedBackupFileName,
+    resetBackupFile,
+    exportConfirmLabel,
+    backupToast
+  } = useFinance();
 
   // Persist active tab in session storage (retain on refresh, lost on close)
   const [activeTab, setActiveTab] = useState(() => {
@@ -35,9 +41,18 @@ function App() {
       {passwordRequest && (
         <PasswordDialog
           mode={passwordRequest.mode}
+          confirmLabel={exportConfirmLabel}
+          linkedFileName={linkedBackupFileName}
+          onChangeFile={resetBackupFile}
           onConfirm={passwordRequest.onConfirm}
           onCancel={passwordRequest.onCancel}
         />
+      )}
+
+      {backupToast && (
+        <div className="backup-toast" role="status" aria-live="polite">
+          {backupToast}
+        </div>
       )}
     </div>
   );

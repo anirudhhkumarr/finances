@@ -1642,3 +1642,75 @@ input[type=number] {
 .number-pad-key-action {
   color: var(--text-secondary);
 }
+
+/* --- Backup Linked File & Toast --- */
+.pwd-linked-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--bg-primary);
+  border: 1px solid rgba(88, 110, 117, 0.4);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.pwd-linked-file span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwd-linked-file strong {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.pwd-link-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  color: var(--accent-color);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwd-link-btn:hover {
+  text-decoration: underline;
+}
+
+.pwd-link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.backup-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 10001;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--success-color);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .backup-toast {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}

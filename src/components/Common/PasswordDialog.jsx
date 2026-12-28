@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const PasswordDialog = ({ mode, onConfirm, onCancel }) => {
+const PasswordDialog = ({ mode, onConfirm, onCancel, confirmLabel, linkedFileName, onChangeFile }) => {
     const [password, setPassword] = useState("");
     const [isProcessing, setIsProcessing] = useState(false);
 
@@ -11,6 +11,10 @@ const PasswordDialog = ({ mode, onConfirm, onCancel }) => {
         await onConfirm(password);
         setIsProcessing(false);
     };
+
+    const submitText = isProcessing
+        ? 'Processing...'
+        : (mode === 'export' ? (confirmLabel || 'Download') : 'Unlock');
 
     return (
         <div className="pwd-dialog-overlay" onClick={!isProcessing ? onCancel : undefined}>
@@ -23,6 +27,20 @@ const PasswordDialog = ({ mode, onConfirm, onCancel }) => {
                         ? 'Set a password to encrypt this file. Leave empty for no encryption.'
                         : 'This file is encrypted. Please enter the password.'}
                 </p>
+
+                {mode === 'export' && linkedFileName && (
+                    <div className="pwd-linked-file">
+                        <span>Target: <strong>{linkedFileName}</strong></span>
+                        <button
+                            type="button"
+                            className="pwd-link-btn"
+                            onClick={onChangeFile}
+                            disabled={isProcessing}
+                        >
+                            Change
+                        </button>
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit}>
                     <input
@@ -49,7 +67,7 @@ const PasswordDialog = ({ mode, onConfirm, onCancel }) => {
                             className="pwd-btn confirm"
                             disabled={isProcessing}
                         >
-                            {isProcessing ? 'Processing...' : (mode === 'export' ? 'Download' : 'Unlock')}
+                            {submitText}
                         </button>
                     </div>
                 </form>

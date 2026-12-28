@@ -1474,3 +1474,165 @@ input[type=number] {
     max-width: 320px;
   }
 }
+
+/* --- Custom Mobile Number Pad (Balances Tab) --- */
+.bal-amt.pad-active,
+.bal-balance-input.pad-active {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.number-pad-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  touch-action: manipulation;
+}
+
+.number-pad-sheet {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--card-border);
+  border-left: 1px solid var(--card-border);
+  border-right: 1px solid var(--card-border);
+  border-radius: 16px 16px 0 0;
+  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  animation: numberPadSlideUp 0.16s ease-out;
+}
+
+@keyframes numberPadSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.number-pad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid rgba(88, 110, 117, 0.35);
+  margin-bottom: 10px;
+}
+
+.number-pad-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.number-pad-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+}
+
+.number-pad-preview {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.number-pad-preview.negative-refund {
+  color: var(--success-color);
+}
+
+.number-pad-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.number-pad-clear,
+.number-pad-done {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  border: 1px solid var(--card-border);
+  touch-action: manipulation;
+}
+
+.number-pad-clear {
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+}
+
+.number-pad-clear:active {
+  background: rgba(88, 110, 117, 0.25);
+}
+
+.number-pad-done {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--text-primary);
+}
+
+.number-pad-done:active {
+  opacity: 0.85;
+}
+
+.number-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.number-pad-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid rgba(88, 110, 117, 0.35);
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background 0.1s ease;
+}
+
+.number-pad-key:active {
+  background: rgba(38, 139, 210, 0.25);
+}
+
+.number-pad-key-sign {
+  font-size: 26px;
+  color: var(--text-secondary);
+}
+
+.number-pad-key-sign.active {
+  color: var(--success-color);
+  border-color: var(--success-color);
+  background: rgba(133, 153, 0, 0.15);
+}
+
+.number-pad-key-action {
+  color: var(--text-secondary);
+}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useFinance } from '../../../hooks/useFinance';
 
-const MonthBlock = ({ data }) => {
+const MonthBlock = ({ data, isTouchDevice, activePadId, activePadValue, onOpenPad }) => {
     const { appData, saveTransaction, setBalanceOverride } = useFinance();
     const { year, monthIndex, monthId, startBal, transactions } = data;
     const [hideEmpty, setHideEmpty] = useState(true); // Collapse empty rows by default
@@ -157,30 +157,75 @@ const MonthBlock = ({ data }) => {
                     if (isIncome) typeClass = 'type-income';
                     if (isInvest) typeClass = 'type-invest';
 
+                    const amtPadId = `${key}-amt`;
+                    const balPadId = `${key}-bal`;
+                    const isAmtPadActive = activePadId === amtPadId;
+                    const isBalPadActive = activePadId === balPadId;
+                    const isDraftNegativeAmount = isAmtPadActive && activePadValue.startsWith('-') && activePadValue.length > 1;
+                    const dateLabel = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
                     return (
                         <div key={key} className={`balance-row ${row.txn ? 'active' : ''} ${!row.txn && row.autoCategory ? 'recurring' : ''} ${typeClass}`}>
                             <div className={`bal-day ${(row.txn?.category || row.autoCategory) ? 'highlight' : ''}`}>{row.showDay ? row.dayNum : ''}</div>
                             <div className="bal-weekday">{row.showDay ? weekday : ''}</div>
 
-                            <input
-                                type="text"
-                                inputMode="decimal"
-                                className={`bal-amt ${isNegativeAmount ? 'negative-refund' : ''}`}
-                                placeholder=""
-                                defaultValue={row.txn?.amount || ''}
-                                onBlur={(e) => handleBlur(row.dateStr, row.txn?.id, 'amount', e.target.value, row.autoCategory)}
-                            />
-
-                            <div className={`bal-balance-wrapper ${row.balance >= 0 ? 'positive' : 'negative'}`}>
+                            {isTouchDevice ? (
                                 <input
-                                    key={`${key}-bal-${row.balance}`}
+                                    type="text"
+                                    inputMode="none"
+                                    readOnly
+                                    data-pad-id={amtPadId}
+                                    className={`bal-amt ${isNegativeAmount || isDraftNegativeAmount ? 'negative-refund' : ''} ${isAmtPadActive ? 'pad-active' : ''}`}
+                                    placeholder=""
+                                    value={isAmtPadActive ? activePadValue : (row.txn?.amount || '')}
+                                    onClick={() => onOpenPad({
+                                        id: amtPadId,
+                                        label: `Amount · ${dateLabel}`,
+                                        value: row.txn?.amount ? String(row.txn.amount) : '',
+                                        isAmount: true,
+                                        onCommit: (val) => handleBlur(row.dateStr, row.txn?.id, 'amount', val, row.autoCategory)
+                                    })}
+                                />
+                            ) : (
+                                <input
                                     type="text"
                                     inputMode="decimal"
-                                    className={`bal-balance-input ${row.isOverride ? 'override' : ''}`}
-                                    defaultValue={row.balance}
-                                    onBlur={(e) => handleBalanceBlur(row.dateStr, e.target.value, row.balance, row.autoBal, row.isOverride)}
-                                    title="Click to override daily ending balance"
+                                    className={`bal-amt ${isNegativeAmount ? 'negative-refund' : ''}`}
+                                    placeholder=""
+                                    defaultValue={row.txn?.amount || ''}
+                                    onBlur={(e) => handleBlur(row.dateStr, row.txn?.id, 'amount', e.target.value, row.autoCategory)}
                                 />
+                            )}
+
+                            <div className={`bal-balance-wrapper ${row.balance >= 0 ? 'positive' : 'negative'}`}>
+                                {isTouchDevice ? (
+                                    <input
+                                        type="text"
+                                        inputMode="none"
+                                        readOnly
+                                        data-pad-id={balPadId}
+                                        className={`bal-balance-input ${row.isOverride ? 'override' : ''} ${isBalPadActive ? 'pad-active' : ''}`}
+                                        value={isBalPadActive ? activePadValue : row.balance}
+                                        onClick={() => onOpenPad({
+                                            id: balPadId,
+                                            label: `Balance · ${dateLabel}`,
+                                            value: String(row.balance),
+                                            isAmount: false,
+                                            onCommit: (val) => handleBalanceBlur(row.dateStr, val, row.balance, row.autoBal, row.isOverride)
+                                        })}
+                                        title="Tap to override daily ending balance"
+                                    />
+                                ) : (
+                                    <input
+                                        key={`${key}-bal-${row.balance}`}
+                                        type="text"
+                                        inputMode="decimal"
+                                        className={`bal-balance-input ${row.isOverride ? 'override' : ''}`}
+                                        defaultValue={row.balance}
+                                        onBlur={(e) => handleBalanceBlur(row.dateStr, e.target.value, row.balance, row.autoBal, row.isOverride)}
+                                        title="Click to override daily ending balance"
+                                    />
+                                )}
                             </div>
 
                             <input

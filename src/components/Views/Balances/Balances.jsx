@@ -1,9 +1,61 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useFinance } from '../../../hooks/useFinance';
 import MonthBlock from './MonthBlock';
+import NumberPad from './NumberPad';
 
 const Balances = () => {
     const { appData } = useFinance();
+    const [isTouchDevice, setIsTouchDevice] = useState(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return false;
+        return window.matchMedia('(pointer: coarse)').matches;
+    });
+    const [activePad, setActivePad] = useState(null);
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return;
+        const mq = window.matchMedia('(pointer: coarse)');
+        const handleChange = (e) => setIsTouchDevice(e.matches);
+        mq.addEventListener('change', handleChange);
+        return () => mq.removeEventListener('change', handleChange);
+    }, []);
+
+    const openPad = useCallback(({ id, label, value, isAmount, onCommit }) => {
+        setActivePad({
+            id,
+            label,
+            value: value === undefined || value === null ? '' : String(value),
+            isAmount: Boolean(isAmount),
+            onCommit
+        });
+    }, []);
+
+    const updatePadValue = useCallback((nextValue) => {
+        setActivePad(prev => (prev ? { ...prev, value: nextValue } : null));
+    }, []);
+
+    const commitPad = useCallback(() => {
+        if (!activePad) return;
+        const normalized = activePad.value === '-' ? '' : activePad.value;
+        const { onCommit } = activePad;
+        setActivePad(null);
+        onCommit(normalized);
+    }, [activePad]);
+
+    const cancelPad = useCallback(() => {
+        setActivePad(null);
+    }, []);
+
+    const activePadId = activePad?.id || null;
+
+    useEffect(() => {
+        if (!activePadId || !containerRef.current) return;
+        const el = containerRef.current.querySelector(`[data-pad-id="${activePadId}"]`);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, [activePadId]);
+
     const [months, setMonths] = useState(() => {
         const now = new Date();
         // If > 25th, start next month, else current
@@ -24,7 +76,6 @@ const Balances = () => {
 
     // Refs for Infinite Scroll
     const bottomSentinelRef = useRef(null);
-    const containerRef = useRef(null);
     const [isLoading, setIsLoading] = useState(false);
 
     // Load Previous Month (History) -> Appended to Bottom
@@ -172,12 +223,30 @@ const Balances = () => {
                 </div>
 
                 {renderedData.map(month => (
-                    <MonthBlock key={month.monthId} data={month} />
+                    <MonthBlock
+                        key={month.monthId}
+                        data={month}
+                        isTouchDevice={isTouchDevice}
+                        activePadId={activePadId}
+                        activePadValue={activePad?.value ?? ''}
+                        onOpenPad={openPad}
+                    />
                 ))}
 
                 {/* Bottom Sentinel */}
                 <div ref={bottomSentinelRef} style={{ height: '20px', background: 'transparent' }} />
             </div>
+
+            {activePad && (
+                <NumberPad
+                    label={activePad.label}
+                    value={activePad.value}
+                    isAmount={activePad.isAmount}
+                    onChange={updatePadValue}
+                    onCommit={commitPad}
+                    onCancel={cancelPad}
+                />
+            )}
         </div>
     );
 };

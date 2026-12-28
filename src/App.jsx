@@ -12,8 +12,7 @@ function App() {
     passwordRequest,
     linkedBackupFileName,
     resetBackupFile,
-    exportConfirmLabel,
-    backupToast
+    exportConfirmLabel
   } = useFinance();
 
   // Persist active tab in session storage (retain on refresh, lost on close)
@@ -47,12 +46,6 @@ function App() {
           onConfirm={passwordRequest.onConfirm}
           onCancel={passwordRequest.onCancel}
         />
-      )}
-
-      {backupToast && (
-        <div className="backup-toast" role="status" aria-live="polite">
-          {backupToast}
-        </div>
       )}
     </div>
   );

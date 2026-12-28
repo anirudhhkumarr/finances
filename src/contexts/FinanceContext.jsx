@@ -43,7 +43,6 @@ export const FinanceProvider = ({ children }) => {
     // Password Modal State
     const [passwordRequest, setPasswordRequest] = useState(null); // { mode: 'export'|'import', onConfirm: (pass) => void, onCancel: () => void }
     const [linkedBackupFileName, setLinkedBackupFileName] = useState(null);
-    const [backupToast, setBackupToast] = useState(null);
 
     // Load previously linked desktop backup file handle (if any)
     useEffect(() => {
@@ -56,13 +55,6 @@ export const FinanceProvider = ({ children }) => {
         });
         return () => { active = false; };
     }, []);
-
-    // Auto-dismiss toast notifications
-    useEffect(() => {
-        if (!backupToast) return;
-        const timer = setTimeout(() => setBackupToast(null), 2800);
-        return () => clearTimeout(timer);
-    }, [backupToast]);
 
     const resetBackupFile = async () => {
         await clearBackupFileHandle();
@@ -97,9 +89,6 @@ export const FinanceProvider = ({ children }) => {
 
                     if (result.method === 'fs-overwrite' || result.method === 'fs-pick') {
                         setLinkedBackupFileName(result.fileName);
-                        setBackupToast(`Saved to ${result.fileName}`);
-                    } else if (result.method === 'share') {
-                        setBackupToast('Backup ready to save');
                     }
                 } catch (e) {
                     setPasswordRequest(null);
@@ -342,7 +331,6 @@ export const FinanceProvider = ({ children }) => {
             linkedBackupFileName,
             resetBackupFile,
             exportConfirmLabel: getExportConfirmLabel(),
-            backupToast,
             syncRecord: (monthId) => setAppData(prev => syncMonth(prev, monthId)) // Wrapper to trigger state update
         }}>
             {children}

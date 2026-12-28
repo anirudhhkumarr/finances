@@ -1643,7 +1643,7 @@ input[type=number] {
   color: var(--text-secondary);
 }
 
-/* --- Backup Linked File & Toast --- */
+/* --- Backup Linked File --- */
 .pwd-linked-file {
   display: flex;
   align-items: center;
@@ -1689,28 +1689,4 @@ input[type=number] {
 .pwd-link-btn:disabled {
   opacity: 0.5;
   cursor: default;
-}
-
-.backup-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  z-index: 10001;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--success-color);
-  border-radius: 999px;
-  padding: 10px 18px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-@media (max-width: 1100px) {
-  .backup-toast {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  }
 }

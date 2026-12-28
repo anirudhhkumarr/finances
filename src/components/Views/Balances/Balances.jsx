@@ -10,7 +10,9 @@ const Balances = () => {
         return window.matchMedia('(pointer: coarse)').matches;
     });
     const [activePad, setActivePad] = useState(null);
+    const layoutRef = useRef(null);
     const containerRef = useRef(null);
+    const padSheetRef = useRef(null);
 
     useEffect(() => {
         if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -49,11 +51,40 @@ const Balances = () => {
     const activePadId = activePad?.id || null;
 
     useEffect(() => {
-        if (!activePadId || !containerRef.current) return;
-        const el = containerRef.current.querySelector(`[data-pad-id="${activePadId}"]`);
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const layout = layoutRef.current;
+        const container = containerRef.current;
+        if (!activePadId || !layout || !container) {
+            if (layout) layout.style.removeProperty('--number-pad-height');
+            return;
         }
+
+        const rafId = requestAnimationFrame(() => {
+            const el = container.querySelector(`[data-pad-id="${activePadId}"]`);
+            const sheetHeight = padSheetRef.current?.offsetHeight || 320;
+            layout.style.setProperty('--number-pad-height', `${sheetHeight}px`);
+
+            if (!el) return;
+
+            const containerRect = container.getBoundingClientRect();
+            const stickyColHeader = container.querySelector('.sticky-columns');
+            const stickyMonthHeader = el.closest('.month-section')?.querySelector('.sticky-month-header');
+            const stickyOffset = (stickyColHeader?.offsetHeight || 0) + (stickyMonthHeader?.offsetHeight || 0);
+
+            const visibleTop = containerRect.top + stickyOffset + 12;
+            const visibleBottom = window.innerHeight - sheetHeight - 16;
+            const elRect = el.getBoundingClientRect();
+
+            if (elRect.top < visibleTop || elRect.bottom > visibleBottom) {
+                const targetCenter = (visibleTop + visibleBottom) / 2;
+                const elCenter = (elRect.top + elRect.bottom) / 2;
+                container.scrollTo({
+                    top: Math.max(0, container.scrollTop + (elCenter - targetCenter)),
+                    behavior: 'smooth'
+                });
+            }
+        });
+
+        return () => cancelAnimationFrame(rafId);
     }, [activePadId]);
 
     const [months, setMonths] = useState(() => {
@@ -208,7 +239,7 @@ const Balances = () => {
 
 
     return (
-        <div className="balances-layout">
+        <div className={`balances-layout ${activePad ? 'pad-open' : ''}`} ref={layoutRef}>
             {/* Sidebar Removed as per User Request */}
 
             {/* Main Content */}
@@ -239,6 +270,7 @@ const Balances = () => {
 
             {activePad && (
                 <NumberPad
+                    sheetRef={padSheetRef}
                     label={activePad.label}
                     value={activePad.value}
                     isAmount={activePad.isAmount}

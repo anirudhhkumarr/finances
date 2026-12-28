@@ -1293,6 +1293,7 @@ input[type=number] {
     width: 100%;
     max-width: 100vw;
     min-width: 0;
+    height: 100%;
     flex-direction: column;
   }
 
@@ -1300,8 +1301,9 @@ input[type=number] {
     display: none;
   }
 
+  .balances-layout #balances-year-stack,
   #balances-year-stack {
-    padding: 12px;
+    padding: 0 0 16px;
     max-width: 800px;
     width: 100%;
     margin: 0 auto;
@@ -1483,10 +1485,14 @@ input[type=number] {
   box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
+.balances-layout.pad-open #balances-year-stack {
+  padding-bottom: calc(var(--number-pad-height, 340px) + 32px + env(safe-area-inset-bottom, 0px));
+}
+
 .number-pad-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.25);
   z-index: 2000;
   display: flex;
   flex-direction: column;

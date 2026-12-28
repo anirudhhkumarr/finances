@@ -3,7 +3,7 @@ import { Delete } from 'lucide-react';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '0', 'backspace'];
 
-const NumberPad = ({ label, value, isAmount, onChange, onCommit, onCancel }) => {
+const NumberPad = ({ label, value, isAmount, onChange, onCommit, onCancel, sheetRef }) => {
     const appendDigit = (digit) => {
         if (value === '0') {
             onChange(digit);
@@ -66,6 +66,7 @@ const NumberPad = ({ label, value, isAmount, onChange, onCommit, onCancel }) => 
             role="presentation"
         >
             <div
+                ref={sheetRef}
                 className="number-pad-sheet"
                 role="dialog"
                 aria-modal="true"

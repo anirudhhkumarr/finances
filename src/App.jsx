@@ -11,8 +11,7 @@ function App() {
   const {
     passwordRequest,
     linkedBackupFileName,
-    resetBackupFile,
-    exportConfirmLabel
+    resetBackupFile
   } = useFinance();
 
   // Persist active tab in session storage (retain on refresh, lost on close)
@@ -40,7 +39,6 @@ function App() {
       {passwordRequest && (
         <PasswordDialog
           mode={passwordRequest.mode}
-          confirmLabel={exportConfirmLabel}
           linkedFileName={linkedBackupFileName}
           onChangeFile={resetBackupFile}
           onConfirm={passwordRequest.onConfirm}

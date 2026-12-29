@@ -6,8 +6,7 @@ import {
     getBackupFileHandle,
     clearBackupFileHandle,
     saveBackupFile,
-    supportsFileSystemAccess,
-    supportsFileShare
+    supportsFileSystemAccess
 } from '../utils/backupStorage';
 import { FinanceContext } from './context';
 
@@ -61,15 +60,7 @@ export const FinanceProvider = ({ children }) => {
         setLinkedBackupFileName(null);
     };
 
-    const getExportConfirmLabel = () => {
-        if (supportsFileSystemAccess()) {
-            return linkedBackupFileName ? 'Save' : 'Choose File';
-        }
-        if (supportsFileShare()) return 'Share / Save';
-        return 'Download';
-    };
-
-    // Export Data (Encrypted Backup via File System Access API, Web Share API, or download fallback)
+    // Export Data (Encrypted Backup via File System Access API or direct download)
     const exportData = () => {
         setPasswordRequest({
             mode: 'export',
@@ -330,7 +321,6 @@ export const FinanceProvider = ({ children }) => {
             setPasswordRequest,
             linkedBackupFileName,
             resetBackupFile,
-            exportConfirmLabel: getExportConfirmLabel(),
             syncRecord: (monthId) => setAppData(prev => syncMonth(prev, monthId)) // Wrapper to trigger state update
         }}>
             {children}

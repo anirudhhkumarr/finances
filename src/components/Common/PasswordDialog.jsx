@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const PasswordDialog = ({ mode, onConfirm, onCancel, confirmLabel, linkedFileName, onChangeFile }) => {
+const PasswordDialog = ({ mode, onConfirm, onCancel, linkedFileName, onChangeFile }) => {
     const [password, setPassword] = useState("");
     const [isProcessing, setIsProcessing] = useState(false);
 
@@ -14,7 +14,7 @@ const PasswordDialog = ({ mode, onConfirm, onCancel, confirmLabel, linkedFileNam
 
     const submitText = isProcessing
         ? 'Processing...'
-        : (mode === 'export' ? (confirmLabel || 'Download') : 'Unlock');
+        : (mode === 'export' ? 'Save' : 'Unlock');
 
     return (
         <div className="pwd-dialog-overlay" onClick={!isProcessing ? onCancel : undefined}>

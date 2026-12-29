@@ -64,16 +64,6 @@ export const supportsFileSystemAccess = () => (
     typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function'
 );
 
-export const supportsFileShare = () => {
-    if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function') return false;
-    try {
-        const probe = new File(['{}'], 'probe.json', { type: 'application/json' });
-        return navigator.canShare({ files: [probe] });
-    } catch {
-        return false;
-    }
-};
-
 const ensureWritePermission = async (handle) => {
     if (!handle) return false;
     const opts = { mode: 'readwrite' };
@@ -93,7 +83,7 @@ const writeToHandle = async (handle, payload) => {
 };
 
 const downloadFallback = (payload, filename) => {
-    const blob = new Blob([payload], { type: 'application/json' });
+    const blob = new Blob([payload], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -108,13 +98,12 @@ const downloadFallback = (payload, filename) => {
 };
 
 /**
- * Saves backup payload using the best frontend-only native API available:
- * 1. Desktop File System Access API (overwrite linked file in place, or pick once & remember handle).
- * 2. Mobile Web Share API (opens iOS/Android Share Sheet directly for "Save to Files" / iCloud).
- * 3. Standard blob download fallback.
+ * Saves backup payload using frontend-only file saving (never shares):
+ * 1. File System Access API (overwrite linked file in place, or pick once & remember handle).
+ * 2. Standard blob download fallback (Safari, Firefox, mobile).
  */
 export const saveBackupFile = async (payload, filename = 'finance_backup.json') => {
-    // 1. Desktop Chrome/Edge: in-place overwrite via persisted FileSystemFileHandle
+    // 1. Browsers with File System Access API (Chrome/Edge desktop): in-place overwrite
     if (supportsFileSystemAccess()) {
         const existingHandle = await getBackupFileHandle();
         if (existingHandle) {
@@ -156,35 +145,10 @@ export const saveBackupFile = async (payload, filename = 'finance_backup.json') 
             if (err?.name === 'AbortError') {
                 return { method: 'canceled', fileName: null, canceled: true };
             }
-            // Fall through to share / download if picker fails unexpectedly
+            // Fall through to direct download if picker fails unexpectedly
         }
     }
 
-    // 2. iOS / Mobile Safari: native Share Sheet with file
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-        const file = new File([payload], filename, { type: 'application/json' });
-        let canShare = false;
-        try {
-            canShare = navigator.canShare({ files: [file] });
-        } catch {
-            canShare = false;
-        }
-        if (canShare) {
-            try {
-                await navigator.share({
-                    files: [file],
-                    title: 'Finance Manager Backup'
-                });
-                return { method: 'share', fileName: filename, canceled: false };
-            } catch (err) {
-                if (err?.name === 'AbortError') {
-                    return { method: 'canceled', fileName: null, canceled: true };
-                }
-                // NotAllowedError (expired user gesture) or unsupported share target -> fall back to download
-            }
-        }
-    }
-
-    // 3. Fallback: standard browser download
+    // 2. Fallback: direct browser download (Safari, Firefox, iOS/mobile)
     return downloadFallback(payload, filename);
 };

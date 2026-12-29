@@ -6,9 +6,11 @@ const PasswordDialog = ({ mode, onConfirm, onCancel, linkedFileName, onChangeFil
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        const submittedPassword = String(formData.get('password') ?? password);
         setIsProcessing(true);
         // Wait for async confirm (encryption/decryption)
-        await onConfirm(password);
+        await onConfirm(submittedPassword);
         setIsProcessing(false);
     };
 
@@ -42,9 +44,12 @@ const PasswordDialog = ({ mode, onConfirm, onCancel, linkedFileName, onChangeFil
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} autoComplete="on">
                     <input
+                        id="backup-password"
+                        name="password"
                         type="password"
+                        autoComplete="current-password"
                         className="pwd-input"
                         placeholder={mode === 'export' ? "Password (Optional)" : "Enter Password"}
                         value={password}

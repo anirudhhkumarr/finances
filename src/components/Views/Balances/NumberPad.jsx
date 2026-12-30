@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Delete } from 'lucide-react';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '0', 'backspace'];
@@ -59,7 +60,7 @@ const NumberPad = ({ label, value, isAmount, onChange, onCommit, onCancel, sheet
     const isNegativeRefund = isAmount && value.startsWith('-') && value.length > 1;
     const isNegative = value.startsWith('-');
 
-    return (
+    return createPortal(
         <div
             className="number-pad-backdrop"
             onClick={onCommit}
@@ -141,7 +142,8 @@ const NumberPad = ({ label, value, isAmount, onChange, onCommit, onCancel, sheet
                     })}
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 
